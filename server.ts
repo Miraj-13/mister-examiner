@@ -468,10 +468,13 @@ app.post('/api/generate-quiz', async (req, res) => {
     const allNumberedBlocks = extractNumberedBlocks(fullPdfText);
     const shuffledBlocks = shuffleArray(allNumberedBlocks);
 
-    // Pick a compact random pool of unique numbered blocks (targetCount + 2 reserve blocks) for ~1s speed
+    // Pick a generous random pool of unique numbered blocks with enough reserve so the AI
+    // can always find exactly targetCount valid questions even if some blocks are malformed.
+    // Reserve = max(10, targetCount * 0.5) extra blocks so the AI + local top-up can always fill the gap.
+    const reserve = Math.max(10, Math.ceil(targetCount * 0.5));
     const selectedRandomBlocks = shuffledBlocks.slice(
       0,
-      Math.min(shuffledBlocks.length, targetCount + 2)
+      Math.min(shuffledBlocks.length, targetCount + reserve)
     );
     const targetQNumbersList = selectedRandomBlocks.slice(0, targetCount).map((b) => b.qNum);
 
@@ -508,14 +511,14 @@ RULES:
       const randomBlocksText = selectedRandomBlocks
         .map((b) => `[ORIGINAL PDF QUESTION NUMBER: ${b.qNum}]\n${b.blockText}`)
         .join('\n\n---\n\n')
-        .slice(0, 11000);
+        .slice(0, 28000);
 
       parts.push({
         text: `SELECTED RANDOM QUESTIONS FROM PDF:\n"""\n${randomBlocksText}\n"""`,
       });
     } else if (fullPdfText.length > 20) {
       parts.push({
-        text: `UPLOADED QUESTION PAPER TEXT:\n"""\n${fullPdfText.slice(0, 11000)}\n"""`,
+        text: `UPLOADED QUESTION PAPER TEXT:\n"""\n${fullPdfText.slice(0, 28000)}\n"""`,
       });
     }
 
@@ -604,11 +607,12 @@ RULES:
 
     // 4. Instant local top-up from remaining unique blocks if needed to hit exact targetCount
     if (uniqueQuestions.length < targetCount && allNumberedBlocks.length > 0) {
-      const remainingUnusedBlocks = shuffledBlocks.filter((b) => !usedPdfNums.has(b.qNum));
+      // Use ALL remaining unused blocks (not just 2x) so the top-up can always fill the gap
+      const remainingUnusedBlocks = allNumberedBlocks.filter((b) => !usedPdfNums.has(b.qNum));
       const localCandidates = parseQuestionsFromBlocks(
         remainingUnusedBlocks,
         answerKeyMap,
-        targetCount * 2,
+        targetCount * 3,
         fileName
       );
       for (const lq of localCandidates) {
@@ -715,5 +719,9 @@ async function startServer() {
   });
 }
 
-// startServer();
+// Auto-start the server when run directly (local dev), skip on Vercel (serverless export)
+if (process.env.VERCEL !== '1') {
+  startServer();
+}
+
 export default app;
