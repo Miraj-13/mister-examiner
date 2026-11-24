@@ -1,0 +1,6 @@
+{
+  "name": "PrepPulse AI - Smart Mock Test & Quiz Generator",
+  "description": "Upload study materials, generate personalized mock tests, practice adaptive quizzes, track subject performance analytics, compete on global leaderboards, and collaborate in peer forums.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
