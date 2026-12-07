@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Clock,
   Flag,
@@ -42,6 +42,7 @@ export const MockTestView: React.FC<MockTestViewProps> = ({
 
   const totalSecondsAllocated = Math.max(60, questions.length * 60);
   const [secondsRemaining, setSecondsRemaining] = useState(totalSecondsAllocated);
+  const hasSubmittedRef = useRef(false);
 
   const currentQ = questions[currentIndex];
 
@@ -73,6 +74,9 @@ export const MockTestView: React.FC<MockTestViewProps> = ({
   };
 
   const handleSubmitTest = () => {
+    if (hasSubmittedRef.current) return;
+    hasSubmittedRef.current = true;
+
     const timeSpentSeconds = Math.max(1, Math.round((Date.now() - startTime) / 1000));
 
     let correctCount = 0;
@@ -140,6 +144,12 @@ export const MockTestView: React.FC<MockTestViewProps> = ({
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (secondsRemaining === 0) {
+      handleSubmitTest();
+    }
+  }, [secondsRemaining]);
 
   const minutes = Math.floor(secondsRemaining / 60);
   const seconds = secondsRemaining % 60;

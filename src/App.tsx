@@ -168,15 +168,19 @@ export default function App() {
             onCancelTest={() => setActiveQuiz(null)}
           />
         ) : latestResult ? (
-          <TestResultView
-            result={latestResult}
-            quiz={quizzes.find((q) => q.id === latestResult.quizId)}
-            onRetakeTest={() => {
-              const found = quizzes.find((q) => q.id === latestResult.quizId);
-              if (found) handleStartQuiz(found);
-            }}
-            onBackToDashboard={() => setLatestResult(null)}
-          />
+          (() => {
+            const matchedQuiz = quizzes.find((q) => q.id === latestResult.quizId);
+            return (
+              <TestResultView
+                result={latestResult}
+                quiz={matchedQuiz}
+                onRetakeTest={() => {
+                  if (matchedQuiz) handleStartQuiz(matchedQuiz);
+                }}
+                onBackToDashboard={() => setLatestResult(null)}
+              />
+            );
+          })()
         ) : (
           <div className="space-y-8">
             {/* 01. Upload Question PDF & Start Mock Test */}

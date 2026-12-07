@@ -278,7 +278,9 @@ export const QuizGeneratorView: React.FC<QuizGeneratorViewProps> = ({
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
           });
-          if (response.ok) break;
+          if (response.ok || (response.status >= 400 && response.status < 500)) {
+            break;
+          }
         } catch (fetchErr) {
           lastFetchErr = fetchErr;
         }
@@ -288,9 +290,30 @@ export const QuizGeneratorView: React.FC<QuizGeneratorViewProps> = ({
         throw lastFetchErr || new Error('Network connection interrupted. Please click Start again.');
       }
 
-      const data = await response.json();
-      if (!response.ok || !data.success || !data.quiz) {
-        throw new Error(data.error || 'Could not extract questions from the uploaded PDF.');
+      const rawBody = await response.text();
+      let data: any = null;
+      if (rawBody) {
+        try {
+          data = JSON.parse(rawBody);
+        } catch {
+          data = null;
+        }
+      }
+
+      if (!response.ok || !data?.success || !data?.quiz) {
+        if (data?.error) {
+          throw new Error(data.error);
+        }
+        if (response.status === 413) {
+          throw new Error('Uploaded file is too large. Please try a smaller PDF or paste questions directly.');
+        }
+        if (response.status === 504) {
+          throw new Error('Server timed out processing this PDF. Please try fewer questions or paste text directly.');
+        }
+        if (!response.ok) {
+          throw new Error(`Server error (${response.status}). Please try again.`);
+        }
+        throw new Error('Could not extract questions from the uploaded PDF.');
       }
 
       const finalQuestions =

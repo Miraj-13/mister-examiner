@@ -336,6 +336,13 @@ function parseQuestionsFromBlocks(
         else correctIdx = 0;
       }
 
+      const solMatch = block.match(
+        /\n(?:Sol(?:ution)?|Explanation|Hint)\s*[:\.\-]?\s*([\s\S]+?)(?=\n\[PDF Page|$)/i
+      );
+      const localExplanation = solMatch?.[1]
+        ? normalizeMathNotationServer(solMatch[1].replace(/\s+/g, ' ').trim().slice(0, 300))
+        : '';
+
       if (qText.length > 5 && opts.length === 4) {
         usedNums.add(b.qNum);
         questions.push({
@@ -343,7 +350,7 @@ function parseQuestionsFromBlocks(
           question: qText,
           options: opts,
           correctAnswerIndex: correctIdx,
-          explanation: '',
+          explanation: localExplanation,
           subjectTag: 'NTA Mock',
           topic: fileName.replace(/\.pdf$/i, ''),
         });
@@ -387,8 +394,13 @@ async function generateFastParallel(parts: any[]) {
               type: Type.INTEGER,
               description: '0 for Option 1/A, 1 for Option 2/B, 2 for Option 3/C, 3 for Option 4/D.',
             },
+            explanation: {
+              type: Type.STRING,
+              description:
+                'Brief 1-2 sentence explanation of why the correct answer is right, with powers written using ^{...}.',
+            },
           },
-          required: ['pdfQuestionNumber', 'question', 'options', 'correctAnswerIndex'],
+          required: ['pdfQuestionNumber', 'question', 'options', 'correctAnswerIndex', 'explanation'],
         },
       },
     },
@@ -489,6 +501,7 @@ RULES:
       )}). NEVER assign the same pdfQuestionNumber to two questions!
 3. Format powers of 10 and exponents with ^{...} (e.g. "6.6 × 10^{−34} J·s", "3 × 10^{8} m/s", "m/s^{2}").
 4. Copy question and 4 options verbatim and set "correctAnswerIndex" (0, 1, 2, or 3).
+5. Add a brief 1-2 sentence "explanation" for why the correct answer is right.
 `;
 
     const parts: any[] = [];

@@ -85,14 +85,16 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
         </div>
 
         <div className="flex justify-center gap-3 pt-2">
-          <button
-            type="button"
-            onClick={onRetakeTest}
-            className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800 hover:bg-zinc-700 px-5 py-2.5 text-xs font-semibold text-zinc-100 transition cursor-pointer"
-          >
-            <RotateCcw className="h-4 w-4 text-amber-400" />
-            <span>Retake Mock Test</span>
-          </button>
+          {quiz && (
+            <button
+              type="button"
+              onClick={onRetakeTest}
+              className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800 hover:bg-zinc-700 px-5 py-2.5 text-xs font-semibold text-zinc-100 transition cursor-pointer"
+            >
+              <RotateCcw className="h-4 w-4 text-amber-400" />
+              <span>Retake Mock Test</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onBackToDashboard}
@@ -105,7 +107,7 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
       </div>
 
       {/* Answer Review with NTA Marks per Question */}
-      {quiz && (
+      {quiz ? (
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 space-y-5 shadow-2xl">
           <h2 className="text-base font-bold text-zinc-100 border-b border-zinc-800 pb-3">
             NTA Answer Key & Review ({quiz.questions.length} Questions)
@@ -181,6 +183,10 @@ export const TestResultView: React.FC<TestResultViewProps> = ({
               );
             })}
           </div>
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 text-center text-xs text-zinc-400 shadow-2xl">
+          This saved PDF test was deleted from Saved Question PDFs, so full answer review and retake are unavailable.
         </div>
       )}
     </div>
